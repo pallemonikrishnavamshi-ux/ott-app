@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StreamVault — OTT Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080b10;
+    --surface: #0f1318;
+    --card: #141920;
+    --card-hover: #1a2230;
+    --border: #1e2a38;
+    --accent: #e8422a;
+    --accent2: #ff6b4a;
+    --gold: #f5c542;
+    --text: #e8edf2;
+    --muted: #6b7a8d;
+    --subtle: #2a3645;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+    height: 64px;
+    background: linear-gradient(180deg, rgba(8,11,16,0.98) 0%, rgba(8,11,16,0.7) 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(232,66,42,0.4);
+  }
+
+  .logo span { color: var(--text); }
+
+  .nav-tabs {
+    display: flex; gap: 4px;
+  }
+
+  .nav-tab {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .nav-tab:hover { color: var(--text); background: var(--subtle); }
+  .nav-tab.active { color: var(--text); background: var(--accent); }
+
+  .nav-stats {
+    display: flex; gap: 20px; align-items: center;
+  }
+
+  .stat-pill {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-pill span { color: var(--accent2); font-weight: 600; }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-section {
+    padding: 0 20px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    margin-bottom: 2px;
+  }
+
+  .sidebar-btn:hover { background: var(--card-hover); color: var(--text); }
+  .sidebar-btn.active { background: rgba(232,66,42,0.15); color: var(--accent2); }
+
+  .sidebar-btn .icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    background: var(--subtle);
+    flex-shrink: 0;
+  }
+
+  .sidebar-btn.active .icon { background: rgba(232,66,42,0.2); }
+
+  /* ── CENTER CONTENT ── */
+  .content {
+    padding: 32px 36px;
+    overflow-y: auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .page-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  /* ── MOVIE GRID ── */
+  .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .movie-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .movie-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 40px rgba(232,66,42,0.2);
+    background: var(--card-hover);
+  }
+
+  .movie-thumb {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .movie-thumb::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, var(--card) 100%);
+  }
+
+  .movie-badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    z-index: 1;
+  }
+
+  .movie-body { padding: 14px; }
+
+  .movie-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .movie-genre {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .movie-meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .rating {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .views {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .watch-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 8px;
+    border: none;
+    border-radius: 7px;
+    background: var(--accent);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .watch-btn:hover { background: var(--accent2); transform: scale(1.02); }
+
+  .watch-later-btn {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 6px;
+  }
+
+  .watch-later-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* ── FORM STYLES ── */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    max-width: 560px;
+    margin-bottom: 28px;
+  }
+
+  .form-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .form-group {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .form-group input, .form-group select {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group select option { background: var(--surface); }
+
+  .btn-primary {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--accent2); }
+
+  .btn-secondary {
+    padding: 11px 24px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* ── TOAST ── */
+  #toast-container {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    display: flex; flex-direction: column; gap: 10px;
+    z-index: 999;
+  }
+
+  .toast {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: white;
+    background: var(--card);
+    border-left: 3px solid var(--accent);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: slideIn 0.3s ease, fadeOut 0.4s ease 2.6s forwards;
+    max-width: 320px;
+  }
+
+  .toast.success { border-color: var(--green); }
+  .toast.info { border-color: var(--blue); }
+  .toast.warn { border-color: var(--gold); }
+
+  @keyframes slideIn {
+    from { transform: translateX(60px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes fadeOut {
+    to { opacity: 0; transform: translateX(60px); }
+  }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 24px 20px;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .rp-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rp-section-title::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .rp-movie-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 4px;
+  }
+
+  .rp-movie-item:hover { background: var(--card-hover); border-color: var(--border); }
+
+  .rp-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 16px;
+    flex-shrink: 0;
+  }
+
+  .rp-emoji {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    background: var(--subtle);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .rp-info { flex: 1; min-width: 0; }
+
+  .rp-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .rp-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── HISTORY LIST ── */
+  .history-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+
+  .history-item:hover { border-color: var(--subtle); background: var(--card-hover); }
+
+  .history-icon {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    background: var(--subtle);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .history-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .history-meta { font-size: 11px; color: var(--muted); }
+
+  /* ── QUEUE LIST ── */
+  .queue-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .queue-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--subtle);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    display: flex; gap: 10px; margin-bottom: 24px;
+  }
+
+  .search-bar input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--accent); }
+
+  .search-type-btns { display: flex; gap: 6px; }
+
+  .type-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .type-btn:hover, .type-btn.active { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SORT CONTROLS ── */
+  .sort-controls {
+    display: flex; gap: 10px; margin-bottom: 24px;
+  }
+
+  .sort-btn {
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .sort-btn:hover { border-color: var(--accent); color: var(--text); }
+  .sort-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* ── HERO BANNER ── */
+  .hero {
+    background: linear-gradient(135deg, #0f1318 0%, #1a0a08 50%, #0a0f1a 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 36px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '🎬';
+    position: absolute;
+    right: 40px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    opacity: 0.07;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(232,66,42,0.15);
+    border: 1px solid rgba(232,66,42,0.3);
+    color: var(--accent2);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 3px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .hero p {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 460px;
+    line-height: 1.6;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    color: var(--text);
+  }
+
+  .section-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── GENRE CHIP ── */
+  .genre-chip {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-right: 6px;
+  }
+
+  .genre-SciFi { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .genre-Action { background: rgba(232,66,42,0.15); color: #f87171; border: 1px solid rgba(232,66,42,0.3); }
+  .genre-Comedy { background: rgba(245,197,66,0.15); color: #fbbf24; border: 1px solid rgba(245,197,66,0.3); }
+  .genre-Drama { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+  .genre-Thriller { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+
+  /* ── NOW WATCHING ── */
+  #now-watching-banner {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(90deg, #0f1318 0%, #1a0a08 50%, #0f1318 100%);
+    border-top: 1px solid var(--accent);
+    padding: 14px 40px;
+    z-index: 90;
+    align-items: center;
+    gap: 16px;
+  }
+
+  #now-watching-banner.show { display: flex; }
+
+  .now-bar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .now-bar-movie { font-size: 14px; font-weight: 600; }
+  .now-bar-close { margin-left: auto; cursor: pointer; color: var(--muted); font-size: 18px; }
+
+  .progress-bar {
+    flex: 1;
+    height: 3px;
+    background: var(--subtle);
+    border-radius: 2px;
+    overflow: hidden;
+    max-width: 300px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: progressAnim 3s ease forwards;
+  }
+
+  @keyframes progressAnim {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--subtle); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">Stream<span>Vault</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel('home')">🏠 Home</button>
+    <button class="nav-tab" onclick="showPanel('movies')">🎬 Movies</button>
+    <button class="nav-tab" onclick="showPanel('search')">🔍 Search</button>
+    <button class="nav-tab" onclick="showPanel('history')">📋 History</button>
+    <button class="nav-tab" onclick="showPanel('queue')">⏳ Queue</button>
+    <button class="nav-tab" onclick="showPanel('add')">➕ Add</button>
+  </div>
+  <div class="nav-stats">
+    <div class="stat-pill">Movies: <span id="nav-count">8</span></div>
+    <div class="stat-pill">Queue: <span id="nav-queue">0</span></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigation</div>
+      <button class="sidebar-btn active" onclick="showPanel('home')"><span class="icon">🏠</span> Home</button>
+      <button class="sidebar-btn" onclick="showPanel('movies')"><span class="icon">🎬</span> All Movies</button>
+      <button class="sidebar-btn" onclick="showPanel('search')"><span class="icon">🔍</span> Search</button>
+      <button class="sidebar-btn" onclick="showPanel('add')"><span class="icon">➕</span> Add Movie</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">My Stuff</div>
+      <button class="sidebar-btn" onclick="showPanel('history')"><span class="icon">📋</span> Watch History</button>
+      <button class="sidebar-btn" onclick="showPanel('queue')"><span class="icon">⏳</span> Watch Later</button>
+      <button class="sidebar-btn" onclick="showPanel('stream')"><span class="icon">📡</span> Stream Requests</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Actions</div>
+      <button class="sidebar-btn" onclick="undoLastWatch()"><span class="icon">↩️</span> Undo Watch</button>
+      <button class="sidebar-btn" onclick="resumeLastUndone()"><span class="icon">↪️</span> Redo Watch</button>
+      <button class="sidebar-btn" onclick="processWatchLater()"><span class="icon">▶️</span> Process Queue</button>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- HOME PANEL -->
+    <div class="panel active" id="panel-home">
+      <div class="hero">
+        <div class="hero-tag">🔴 Live Platform</div>
+        <h1>Stream Anything,<br>Anytime.</h1>
+        <p>Your personal OTT platform with smart recommendations, trending picks, and a fully managed watch queue.</p>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">🔥 Trending Now</div>
+        <div class="section-count" id="trending-count"></div>
+      </div>
+      <div class="movie-grid" id="trending-grid"></div>
+
+      <br>
+
+      <div class="section-header">
+        <div class="section-title">⭐ Recommended For You</div>
+        <div class="section-count" id="rec-count"></div>
+      </div>
+      <div class="movie-grid" id="rec-grid"></div>
+
+      <br>
+
+      <div class="section-header">
+        <div class="section-title">🕐 Recently Watched</div>
+      </div>
+      <div class="movie-grid" id="recent-grid"></div>
+    </div>
+
+    <!-- ALL MOVIES PANEL -->
+    <div class="panel" id="panel-movies">
+      <div class="page-title">All Movies</div>
+      <div class="page-sub">Browse the full library</div>
+      <div class="sort-controls">
+        <button class="sort-btn active" id="sort-btn-default" onclick="sortMovies('default')">Default</button>
+        <button class="sort-btn" id="sort-btn-title" onclick="sortMovies('title')">Title A-Z</button>
+        <button class="sort-btn" id="sort-btn-rating" onclick="sortMovies('rating')">Top Rated</button>
+        <button class="sort-btn" id="sort-btn-views" onclick="sortMovies('views')">Most Viewed</button>
+      </div>
+      <div class="movie-grid" id="all-movies-grid"></div>
+    </div>
+
+    <!-- SEARCH PANEL -->
+    <div class="panel" id="panel-search">
+      <div class="page-title">Search</div>
+      <div class="page-sub">Find movies by ID, title, or genre</div>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Search movies..." onkeydown="if(event.key==='Enter')doSearch()" />
+        <div class="search-type-btns">
+          <button class="type-btn active" id="stype-id" onclick="setSearchType('id')">ID</button>
+          <button class="type-btn" id="stype-title" onclick="setSearchType('title')">Title</button>
+          <button class="type-btn" id="stype-genre" onclick="setSearchType('genre')">Genre</button>
+        </div>
+        <button class="btn-primary" onclick="doSearch()">Search</button>
+      </div>
+      <div id="search-results" class="movie-grid"></div>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div class="panel" id="panel-history">
+      <div class="page-title">Watch History</div>
+      <div class="page-sub">Your viewing timeline (most recent first)</div>
+      <div id="history-list"></div>
+    </div>
+
+    <!-- QUEUE PANEL -->
+    <div class="panel" id="panel-queue">
+      <div class="page-title">Watch Later Queue</div>
+      <div class="page-sub">FIFO — first added, first processed</div>
+      <div id="queue-list"></div>
+      <br>
+      <button class="btn-primary" onclick="processWatchLater()">▶ Process Next in Queue</button>
+    </div>
+
+    <!-- STREAM REQUESTS PANEL -->
+    <div class="panel" id="panel-stream">
+      <div class="page-title">Stream Requests</div>
+      <div class="page-sub">Request movies to be added to the platform</div>
+      <div class="form-card">
+        <div class="form-title">New Stream Request</div>
+        <div class="form-group">
+          <label>Movie Title</label>
+          <input type="text" id="stream-input" placeholder="Enter movie name..." />
+        </div>
+        <button class="btn-primary" onclick="addStreamRequest()">Submit Request</button>
+      </div>
+      <div id="stream-queue-list"></div>
+      <br>
+      <button class="btn-secondary" onclick="processStreamRequest()">Process Next Request</button>
+    </div>
+
+    <!-- ADD MOVIE PANEL -->
+    <div class="panel" id="panel-add">
+      <div class="page-title">Add Movie</div>
+      <div class="page-sub">Expand the library</div>
+      <div class="form-card">
+        <div class="form-title">Movie Details</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Movie ID</label>
+            <input type="number" id="add-id" placeholder="e.g. 201" />
+          </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="add-title" placeholder="e.g. Oppenheimer" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Genre</label>
+            <select id="add-genre">
+              <option value="Action">Action</option>
+              <option value="SciFi">SciFi</option>
+              <option value="Comedy">Comedy</option>
+              <option value="Drama">Drama</option>
+              <option value="Thriller">Thriller</option>
+              <option value="Horror">Horror</option>
+              <option value="Romance">Romance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Rating (0–10)</label>
+            <input type="number" id="add-rating" placeholder="e.g. 8.5" step="0.1" min="0" max="10" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Initial Views</label>
+          <input type="number" id="add-views" placeholder="e.g. 1000" />
+        </div>
+        <button class="btn-primary" onclick="addMovieFromForm()">➕ Add Movie</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div>
+      <div class="rp-section-title">🔥 Trending</div>
+      <div id="rp-trending"></div>
+    </div>
+    <div>
+      <div class="rp-section-title">⭐ Recommended</div>
+      <div id="rp-recommended"></div>
+    </div>
+    <div>
+      <div class="rp-section-title">🕐 Recent</div>
+      <div id="rp-recent"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- NOW WATCHING BANNER -->
+<div id="now-watching-banner">
+  <div class="now-bar-title">NOW WATCHING</div>
+  <div class="now-bar-movie" id="now-bar-text">—</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="now-bar-close" onclick="closeBanner()">✕</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<script>
+// ─────────────────────────────────────────
+// DATA LAYER
+// ─────────────────────────────────────────
+const MAX_MOVIES = 100;
+
+let movies = [];
+let recentlyWatched = [];
+let trendingMovies = [];
+let recommendedMovies = [];
+let watchHistory = [];
+let undoneHistory = [];
+let watchLaterQueue = [];
+let streamRequestQueue = [];
+
+const GENRE_EMOJIS = {
+  SciFi: '🚀', Action: '💥', Comedy: '😄', Drama: '🎭',
+  Thriller: '🕵️', Horror: '👻', Romance: '💕', Default: '🎬'
+};
+
+function genreEmoji(g) { return GENRE_EMOJIS[g] || GENRE_EMOJIS.Default; }
+
+function seedData() {
+  const seed = [
+    [101, 'Inception', 'SciFi', 8.8, 1500],
+    [102, 'Interstellar', 'SciFi', 8.7, 1800],
+    [103, 'The Dark Knight', 'Action', 9.0, 2200],
+    [104, 'Avengers Endgame', 'Action', 8.4, 2600],
+    [105, '3 Idiots', 'Comedy', 8.4, 1400],
+    [106, 'RRR', 'Action', 8.0, 2100],
+    [107, 'Jersey', 'Drama', 8.5, 900],
+    [108, 'Kantara', 'Thriller', 8.3, 1600],
+  ];
+  seed.forEach(([id, title, genre, rating, views]) => addMovie(id, title, genre, rating, views));
+}
+
+function addMovie(id, title, genre, rating, views) {
+  if (movies.length >= MAX_MOVIES) { toast('Movie storage is full.', 'warn'); return false; }
+  if (movies.find(m => m.id === id)) { toast('Movie ID already exists.', 'warn'); return false; }
+  movies.push({ id, title, genre, rating, views });
+  updateTrending();
+  return true;
+}
+
+function getMovieById(id) { return movies.find(m => m.id === id) || null; }
+
+function updateTrending() {
+  trendingMovies = [...movies].sort((a, b) => b.views - a.views).slice(0, 5).map(m => m.id);
+}
+
+function updateRecommended(genre, excludeId) {
+  recommendedMovies = movies
+    .filter(m => m.genre.toLowerCase() === genre.toLowerCase() && m.id !== excludeId)
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 5)
+    .map(m => m.id);
+}
+
+function updateRecentlyWatched(id) {
+  recentlyWatched = recentlyWatched.filter(x => x !== id);
+  recentlyWatched.unshift(id);
+  if (recentlyWatched.length > 5) recentlyWatched.pop();
+}
+
+function watchMovie(id) {
+  const m = getMovieById(id);
+  if (!m) { toast('Movie not found.', 'warn'); return; }
+  m.views++;
+  watchHistory.push(id);
+  undoneHistory = [];
+  updateRecentlyWatched(id);
+  updateTrending();
+  updateRecommended(m.genre, id);
+  showNowWatching(m);
+  toast(`Now watching: ${m.title}`, 'success');
+  renderAll();
+}
+
+function undoLastWatch() {
+  if (!watchHistory.length) { toast('Nothing to undo.', 'warn'); return; }
+  const id = watchHistory.pop();
+  undoneHistory.push(id);
+  const m = getMovieById(id);
+  if (m) m.views = Math.max(0, m.views - 1);
+  updateTrending();
+  toast(`Undone: ${m ? m.title : id}`, 'info');
+  renderAll();
+}
+
+function resumeLastUndone() {
+  if (!undoneHistory.length) { toast('Nothing to redo.', 'warn'); return; }
+  const id = undoneHistory.pop();
+  watchHistory.push(id);
+  const m = getMovieById(id);
+  if (m) {
+    m.views++;
+    updateRecentlyWatched(id);
+    updateRecommended(m.genre, id);
+  }
+  updateTrending();
+  toast(`Resumed: ${m ? m.title : id}`, 'success');
+  renderAll();
+}
+
+function addToWatchLater(id) {
+  const m = getMovieById(id);
+  if (!m) { toast('Movie not found.', 'warn'); return; }
+  watchLaterQueue.push(id);
+  updateNavStats();
+  toast(`Added to Watch Later: ${m.title}`, 'info');
+  renderQueuePanel();
+}
+
+function processWatchLater() {
+  if (!watchLaterQueue.length) { toast('Watch Later queue is empty.', 'warn'); return; }
+  const id = watchLaterQueue.shift();
+  watchMovie(id);
+  updateNavStats();
+  renderQueuePanel();
+}
+
+function addStreamRequest(title) {
+  if (!title) return;
+  streamRequestQueue.push(title);
+  toast(`Stream request added: ${title}`, 'info');
+  renderStreamPanel();
+}
+
+function processStreamRequest() {
+  if (!streamRequestQueue.length) { toast('No stream requests.', 'warn'); return; }
+  const req = streamRequestQueue.shift();
+  toast(`Processing: "${req}"`, 'success');
+  renderStreamPanel();
+}
+
+// ─────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────
+let searchType = 'id';
+
+function setSearchType(type) {
+  searchType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`stype-${type}`).classList.add('active');
+  const ph = { id: 'Enter movie ID...', title: 'Enter title...', genre: 'Enter genre...' };
+  document.getElementById('search-input').placeholder = ph[type];
+}
+
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) { toast('Enter a search query.', 'warn'); return; }
+  let results = [];
+
+  if (searchType === 'id') {
+    const id = parseInt(q);
+    const m = getMovieById(id);
+    if (m) results = [m];
+  } else if (searchType === 'title') {
+    const sorted = [...movies].sort((a, b) => a.title.localeCompare(b.title));
+    // Binary search
+    let lo = 0, hi = sorted.length - 1;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      const cmp = sorted[mid].title.toLowerCase().localeCompare(q.toLowerCase());
+      if (cmp === 0) { results = [sorted[mid]]; break; }
+      else if (cmp < 0) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    if (!results.length) {
+      results = movies.filter(m => m.title.toLowerCase().includes(q.toLowerCase()));
+    }
+  } else {
+    results = movies.filter(m => m.genre.toLowerCase() === q.toLowerCase());
+  }
+
+  const grid = document.getElementById('search-results');
+  if (!results.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔍</div><p>No movies found for "${q}"</p></div>`;
+    return;
+  }
+  grid.innerHTML = results.map(m => movieCardHTML(m, true)).join('');
+}
+
+// ─────────────────────────────────────────
+// SORT
+// ─────────────────────────────────────────
+let currentSort = 'default';
+
+function sortMovies(by) {
+  currentSort = by;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`sort-btn-${by}`).classList.add('active');
+  renderAllMoviesPanel();
+}
+
+function getSortedMovies() {
+  const arr = [...movies];
+  if (currentSort === 'title') return arr.sort((a, b) => a.title.localeCompare(b.title));
+  if (currentSort === 'rating') return arr.sort((a, b) => b.rating - a.rating);
+  if (currentSort === 'views') return arr.sort((a, b) => b.views - a.views);
+  return arr;
+}
+
+// ─────────────────────────────────────────
+// RENDER HELPERS
+// ─────────────────────────────────────────
+function genreChip(genre) {
+  return `<span class="genre-chip genre-${genre}">${genre}</span>`;
+}
+
+function movieCardHTML(m, compact = false) {
+  return `
+    <div class="movie-card">
+      <div class="movie-thumb" style="background: ${genreGradient(m.genre)}">
+        <span style="z-index:1;position:relative;font-size:40px">${genreEmoji(m.genre)}</span>
+        ${m.rating >= 8.7 ? '<div class="movie-badge">TOP</div>' : ''}
+      </div>
+      <div class="movie-body">
+        <div class="movie-title" title="${m.title}">${m.title}</div>
+        <div class="movie-genre">${genreChip(m.genre)}</div>
+        <div class="movie-meta">
+          <span class="rating">★ ${m.rating.toFixed(1)}</span>
+          <span class="views">👁 ${m.views.toLocaleString()}</span>
+          <span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">ID:${m.id}</span>
+        </div>
+        <button class="watch-btn" onclick="watchMovie(${m.id})">▶ Watch Now</button>
+        <button class="watch-later-btn" onclick="addToWatchLater(${m.id})">+ Watch Later</button>
+      </div>
+    </div>
+  `;
+}
+
+function genreGradient(genre) {
+  const g = {
+    SciFi: 'linear-gradient(135deg,#0a1628,#1a3a5c)',
+    Action: 'linear-gradient(135deg,#1a0808,#3a1010)',
+    Comedy: 'linear-gradient(135deg,#1a1505,#2a2010)',
+    Drama: 'linear-gradient(135deg,#150a1a,#2a1040)',
+    Thriller: 'linear-gradient(135deg,#0a140a,#102010)',
+    Horror: 'linear-gradient(135deg,#100808,#1a0a14)',
+    Romance: 'linear-gradient(135deg,#1a0a10,#2a1020)',
+  };
+  return g[genre] || 'linear-gradient(135deg,#0f1318,#1a2230)';
+}
+
+function rpMovieItem(m, i) {
+  return `
+    <div class="rp-movie-item" onclick="watchMovie(${m.id})">
+      <span class="rp-num">${i + 1}</span>
+      <div class="rp-emoji">${genreEmoji(m.genre)}</div>
+      <div class="rp-info">
+        <div class="rp-title">${m.title}</div>
+        <div class="rp-sub">★${m.rating} · ${m.views.toLocaleString()}v</div>
+      </div>
+    </div>
+  `;
+}
+
+// ─────────────────────────────────────────
+// RENDER ALL
+// ─────────────────────────────────────────
+function renderAll() {
+  renderHomePanel();
+  renderAllMoviesPanel();
+  renderHistoryPanel();
+  renderQueuePanel();
+  renderStreamPanel();
+  renderRightPanel();
+  updateNavStats();
+}
+
+function renderHomePanel() {
+  const tGrid = document.getElementById('trending-grid');
+  const rGrid = document.getElementById('rec-grid');
+  const wGrid = document.getElementById('recent-grid');
+
+  const tMovies = trendingMovies.map(id => getMovieById(id)).filter(Boolean);
+  const rMovies = recommendedMovies.map(id => getMovieById(id)).filter(Boolean);
+  const wMovies = recentlyWatched.map(id => getMovieById(id)).filter(Boolean);
+
+  document.getElementById('trending-count').textContent = `${tMovies.length} movies`;
+  document.getElementById('rec-count').textContent = `${rMovies.length} movies`;
+
+  tGrid.innerHTML = tMovies.length ? tMovies.map(m => movieCardHTML(m)).join('') : emptyHTML('No trending movies yet.');
+  rGrid.innerHTML = rMovies.length ? rMovies.map(m => movieCardHTML(m)).join('') : emptyHTML('Watch a movie to get recommendations.');
+  wGrid.innerHTML = wMovies.length ? wMovies.map(m => movieCardHTML(m)).join('') : emptyHTML('Nothing watched yet.');
+}
+
+function renderAllMoviesPanel() {
+  const grid = document.getElementById('all-movies-grid');
+  const arr = getSortedMovies();
+  grid.innerHTML = arr.length ? arr.map(m => movieCardHTML(m)).join('') : emptyHTML('No movies in library.');
+}
+
+function renderHistoryPanel() {
+  const list = document.getElementById('history-list');
+  if (!watchHistory.length) { list.innerHTML = emptyHTML('Your watch history is empty.'); return; }
+  const items = [...watchHistory].reverse().map((id, i) => {
+    const m = getMovieById(id);
+    if (!m) return '';
+    return `
+      <div class="history-item">
+        <div class="history-icon">${genreEmoji(m.genre)}</div>
+        <div>
+          <div class="history-title">${m.title}</div>
+          <div class="history-meta">${m.genre} · ★${m.rating} · 👁 ${m.views.toLocaleString()}</div>
+        </div>
+        <div style="margin-left:auto;font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">#${watchHistory.length - i}</div>
+      </div>
+    `;
+  }).join('');
+  list.innerHTML = items;
+}
+
+function renderQueuePanel() {
+  const list = document.getElementById('queue-list');
+  if (!watchLaterQueue.length) { list.innerHTML = emptyHTML('Your Watch Later queue is empty.'); return; }
+  list.innerHTML = watchLaterQueue.map((id, i) => {
+    const m = getMovieById(id);
+    if (!m) return '';
+    return `
+      <div class="queue-item">
+        <div class="queue-num">${i + 1}</div>
+        <div class="history-icon">${genreEmoji(m.genre)}</div>
+        <div>
+          <div class="history-title">${m.title}</div>
+          <div class="history-meta">${m.genre} · ★${m.rating}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderStreamPanel() {
+  const list = document.getElementById('stream-queue-list');
+  if (!streamRequestQueue.length) { list.innerHTML = emptyHTML('No pending stream requests.'); return; }
+  list.innerHTML = streamRequestQueue.map((req, i) => `
+    <div class="queue-item">
+      <div class="queue-num">${i + 1}</div>
+      <div class="history-icon">📡</div>
+      <div><div class="history-title">${req}</div><div class="history-meta">Pending</div></div>
+    </div>
+  `).join('');
+}
+
+function renderRightPanel() {
+  const tMovies = trendingMovies.map(id => getMovieById(id)).filter(Boolean);
+  const rMovies = recommendedMovies.map(id => getMovieById(id)).filter(Boolean);
+  const wMovies = recentlyWatched.map(id => getMovieById(id)).filter(Boolean);
+
+  document.getElementById('rp-trending').innerHTML = tMovies.length
+    ? tMovies.map((m, i) => rpMovieItem(m, i)).join('')
+    : '<div style="font-size:12px;color:var(--muted);padding:8px 0">No data yet.</div>';
+
+  document.getElementById('rp-recommended').innerHTML = rMovies.length
+    ? rMovies.map((m, i) => rpMovieItem(m, i)).join('')
+    : '<div style="font-size:12px;color:var(--muted);padding:8px 0">Watch something first.</div>';
+
+  document.getElementById('rp-recent').innerHTML = wMovies.length
+    ? wMovies.map((m, i) => rpMovieItem(m, i)).join('')
+    : '<div style="font-size:12px;color:var(--muted);padding:8px 0">Nothing yet.</div>';
+}
+
+function emptyHTML(msg) {
+  return `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📭</div><p>${msg}</p></div>`;
+}
+
+function updateNavStats() {
+  document.getElementById('nav-count').textContent = movies.length;
+  document.getElementById('nav-queue').textContent = watchLaterQueue.length;
+}
+
+// ─────────────────────────────────────────
+// ADD MOVIE FROM FORM
+// ─────────────────────────────────────────
+function addMovieFromForm() {
+  const id = parseInt(document.getElementById('add-id').value);
+  const title = document.getElementById('add-title').value.trim();
+  const genre = document.getElementById('add-genre').value;
+  const rating = parseFloat(document.getElementById('add-rating').value);
+  const views = parseInt(document.getElementById('add-views').value);
+
+  if (!id || !title || isNaN(rating) || isNaN(views)) {
+    toast('Please fill all fields correctly.', 'warn');
+    return;
+  }
+  if (rating < 0 || rating > 10) { toast('Rating must be between 0 and 10.', 'warn'); return; }
+
+  const ok = addMovie(id, title, genre, rating, views);
+  if (ok) {
+    toast(`"${title}" added to library!`, 'success');
+    document.getElementById('add-id').value = '';
+    document.getElementById('add-title').value = '';
+    document.getElementById('add-rating').value = '';
+    document.getElementById('add-views').value = '';
+    renderAll();
+  }
+}
+
+// ─────────────────────────────────────────
+// STREAM REQUEST FROM FORM
+// ─────────────────────────────────────────
+function addStreamRequest() {
+  const val = document.getElementById('stream-input').value.trim();
+  if (!val) { toast('Enter a movie name.', 'warn'); return; }
+  streamRequestQueue.push(val);
+  document.getElementById('stream-input').value = '';
+  toast(`Request added: "${val}"`, 'info');
+  renderStreamPanel();
+}
+
+// ─────────────────────────────────────────
+// PANEL NAVIGATION
+// ─────────────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+}
+
+// ─────────────────────────────────────────
+// NOW WATCHING BANNER
+// ─────────────────────────────────────────
+let bannerTimer = null;
+
+function showNowWatching(m) {
+  const banner = document.getElementById('now-watching-banner');
+  document.getElementById('now-bar-text').textContent = `${genreEmoji(m.genre)} ${m.title}`;
+  const fill = document.getElementById('progress-fill');
+  fill.style.animation = 'none';
+  void fill.offsetWidth;
+  fill.style.animation = 'progressAnim 3s ease forwards';
+  banner.classList.add('show');
+  if (bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => banner.classList.remove('show'), 3500);
+}
+
+function closeBanner() {
+  document.getElementById('now-watching-banner').classList.remove('show');
+}
+
+// ─────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+seedData();
+renderAll();
+</script>
+</body>
+</html>
